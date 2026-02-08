@@ -1,0 +1,479 @@
+ 
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GoBus | Live Bus Status</title>
+  <link rel="icon" href="{{ url_for('static', filename='Group2.jpg') }}">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    :root{--primary:#1565c0;--bg:#f4f7fb}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Segoe UI, sans-serif;background:var(--bg);color:#0d47a1}
+    header{background:white;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 6px rgba(0,0,0,0.04);position:sticky;top:0;z-index:1000}
+    .logo-container{display:flex;align-items:center;gap:10px}
+    .logo-container img{height:40px;width:40px;border-radius:50%}
+    .logo-text{font-weight:700}
+
+    .layout{display:grid;grid-template-columns:1fr 360px;gap:12px;padding:12px;max-width:1200px;margin:14px auto}
+    #map{height:78vh;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,0.06)}
+
+    .panel{background:white;padding:12px;border-radius:10px;height:78vh;overflow:auto;box-shadow:0 6px 18px rgba(0,0,0,0.06)}
+    .panel h3{margin-bottom:8px}
+    .bus-item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:8px;border:1px solid #eef5ff;margin-bottom:8px}
+    .bus-meta{font-size:13px}
+    .controls{display:flex;gap:8px;margin-bottom:10px}
+    .btn{background:var(--primary);color:white;padding:8px 10px;border-radius:8px;border:none;cursor:pointer}
+    .btn.ghost{background:transparent;color:var(--primary);border:1px solid rgba(21,101,192,0.12)}
+    .input{padding:8px;border-radius:8px;border:1px solid #ddd;width:100%}
+    .status-small{font-size:12px;color:#666}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo-container">
+      <img src="{{ url_for('static', filename='Group2.jpg') }}" alt="logo">
+      <div class="logo-text">GoBus — Live</div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div id="map"></div>
+
+    <aside class="panel">
+      <h3>Live Buses</h3>
+      <div class="controls">
+        <input id="trackerId" class="input" placeholder="Tracker ID (optional)" />
+        <button id="toggleTrack" class="btn">Share My Location</button>
+      </div>
+      <div class="controls">
+        <button id="centerAll" class="btn ghost">Center All</button>
+        <button id="refreshList" class="btn">Refresh</button>
+      </div>
+
+      <div id="list"></div>
+      <hr />
+      <div class="status-small">This page uses Socket.IO to receive live updates. Allow location when prompted to use your laptop as a tracker.</div>
+    </aside>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    const socket = io();
+
+    const map = L.map('map').setView([22.5726,88.3639], 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+    const markers = {};
+
+    function popupContent(bus){
+      return `<strong>${bus.bus_id}</strong><br/>Lat: ${bus.lat.toFixed(5)}<br/>Lng: ${bus.lng.toFixed(5)}<br/>Speed: ${bus.speed || 0}`;
+    }
+
+    function addOrUpdateBus(bus){
+      if(!bus || typeof bus.lat === 'undefined' || typeof bus.lng === 'undefined') return;
+      const id = bus.bus_id || ('bus_' + Math.random().toString(36).slice(2,8));
+      const latlng = [parseFloat(bus.lat), parseFloat(bus.lng)];
+
+      if(markers[id]){
+        markers[id].setLatLng(latlng);
+        markers[id].getPopup().setContent(popupContent(bus));
+      } else {
+        const m = L.marker(latlng).addTo(map);
+        m.bindPopup(popupContent(bus));
+        markers[id] = m;
+      }
+      updateListEntry(id,bus);
+    }
+
+    function updateListEntry(id,bus){
+      const list = document.getElementById('list');
+      let el = document.getElementById('item-'+id);
+      if(!el){
+        el = document.createElement('div');
+        el.className = 'bus-item';
+        el.id = 'item-'+id;
+        el.innerHTML = `<div><div style="font-weight:700">${id}</div><div class='bus-meta'>${bus.route_name || ''}</div></div><div><button class='btn ghost' data-id='${id}'>Center</button></div>`;
+        list.prepend(el);
+        el.querySelector('button').addEventListener('click', ()=>{
+          if(markers[id]) map.panTo(markers[id].getLatLng());
+        });
+      }
+      // update meta
+      el.querySelector('.bus-meta').textContent = `Lat: ${parseFloat(bus.lat).toFixed(4)}, Lng: ${parseFloat(bus.lng).toFixed(4)}`;
+    }
+
+    async function loadInitial(){
+      try{
+        const res = await fetch('/api/bus_status');
+        const data = await res.json();
+        data.forEach(addOrUpdateBus);
+      }catch(e){console.error('Failed to load initial buses',e)}
+    }
+
+    socket.on('bus_update', (bus)=>{
+      addOrUpdateBus(bus);
+    });
+
+    document.getElementById('refreshList').addEventListener('click', loadInitial);
+    document.getElementById('centerAll').addEventListener('click', ()=>{
+      const group = Object.values(markers).map(m=>m.getLatLng());
+      if(group.length===0) return;
+      const bounds = L.latLngBounds(group);
+      map.fitBounds(bounds.pad(0.2));
+    });
+
+    // Laptop tracker
+    let watchId = null;
+    const toggleBtn = document.getElementById('toggleTrack');
+    toggleBtn.addEventListener('click', ()=>{
+      if(watchId){ stopTracking(); } else { startTracking(); }
+    });
+
+    function startTracking(){
+      if(!navigator.geolocation){ alert('Geolocation not available in this browser.'); return; }
+      const idInput = document.getElementById('trackerId');
+      const trackerId = idInput.value.trim() || ('LAPTOP-'+Math.floor(Math.random()*90000+10000));
+      toggleBtn.textContent = 'Sharing...';
+      toggleBtn.classList.remove('btn'); toggleBtn.classList.add('btn');
+
+      watchId = navigator.geolocation.watchPosition((pos)=>{
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        const speed = pos.coords.speed || 0;
+        const payload = { bus_id: trackerId, lat, lng, speed };
+        // emit via socket
+        try{ socket.emit('location_update', payload); }catch(e){ }
+        // also POST as a fallback
+        fetch('/api/bus_update', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).catch(()=>{});
+      }, (err)=>{
+        console.error('Geolocation error', err); alert('Geolocation error: '+(err.message||err.code)); stopTracking();
+      }, { enableHighAccuracy:true, maximumAge:3000, timeout:10000 });
+
+      toggleBtn.textContent = 'Stop Sharing';
+    }
+
+    function stopTracking(){
+      if(watchId){ navigator.geolocation.clearWatch(watchId); watchId = null; }
+      toggleBtn.textContent = 'Share My Location';
+    }
+
+    // Init
+    loadInitial();
+  </script>
+</body>
+</html>
+      margin-top:20px;
+    }
+
+    /* Search Bar */
+    .search-bar {
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-bottom:16px;
+    }
+    .search-bar input, .search-bar button {
+      padding:10px 14px;
+      border-radius:8px;
+      border:1px solid #cbd5e1;
+      font-size:14px;
+    }
+    .search-bar input {
+      flex:1;
+      min-width:180px;
+    }
+    .search-bar button {
+      background: var(--primary);
+      color:#fff;
+      border:none;
+      cursor:pointer;
+      transition: background 0.3s;
+    }
+    .search-bar button:hover {
+      background: var(--secondary);
+    }
+
+    /* Table (desktop/tablet) */
+    table {
+      width:100%;
+      border-collapse:collapse;
+    }
+    thead th {
+      text-align:left;
+      padding:12px 10px;
+      font-size:13px;
+      font-weight:600;
+      color: var(--muted);
+      border-bottom:2px solid #e2e8f0;
+    }
+    tbody td {
+      padding:12px 10px;
+      border-bottom:1px solid #f1f5f9;
+      font-size:14px;
+    }
+    tbody tr:hover {
+      background:#f9fafb;
+    }
+
+    /* Status badges */
+    .badge {
+      padding:6px 10px;
+      border-radius:20px;
+      font-weight:600;
+      font-size:12px;
+      display:inline-block;
+    }
+    .ok { background:#dcfce7; color:var(--ok); }
+    .delayed { background:#fef9c3; color:var(--warn); }
+    .off { background:#fee2e2; color:var(--bad); }
+
+    .route { font-weight:600; }
+    .muted-small { color: var(--muted); font-size:12px; }
+
+    .footer {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-top:12px;
+      font-size:13px;
+      color: var(--muted);
+      flex-wrap:wrap;
+      gap:10px;
+    }
+
+    /* Responsive design */
+    @media (max-width:768px) {
+      .search-bar {flex-direction:column;}
+
+      table, thead, tbody, th, td, tr {
+        display: block;
+      }
+      thead { display: none; }
+
+      tbody tr {
+        background: #f9fafb;
+        border:1px solid #e2e8f0;
+        border-radius:8px;
+        margin-bottom:16px;
+        padding:12px;
+      }
+      tbody td {
+        border:none;
+        padding:6px 0;
+      }
+      tbody td:before {
+        content: attr(data-label);
+        font-weight:600;
+        color: var(--muted);
+        display:block;
+        margin-bottom:2px;
+        font-size:12px;
+      }
+    }
+    .back-btn {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 40px;
+    }
+.arrow-left {
+  font-size: 24px;
+  color: black;
+  transition: transform 0.3s ease;
+  
+ }
+
+/* hover effect */
+.back-btn:hover {
+ 
+  transform: scale(1.2);
+}
+  </style>
+  <!-- Leaflet for live map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" crossorigin="" />
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js" crossorigin=""></script>
+</head>
+<body>
+  <header>
+    <div class="logo-container" title="Go Bus">
+      <img src="Group2.jpg" alt="GoBus Logo" />
+      <div class="logo-text">Go Bus</div>
+    </div>
+  </header>
+
+  <div class="container">
+    <a href="GoBus_homepage.html"  class="back-btn" title="Back to Home">
+    <i class="fa fa-arrow-left"class="arrow-left"></i>
+  </a>
+    <h1>Live Bus Status</h1>
+    <div class="subtitle">Track arrivals, delays, and bus locations in real time</div>
+
+    <div class="card">
+      <div class="search-bar">
+        <input id="q" placeholder="Search route, stop or vehicle ID">
+        <button id="refreshBtn">search</button>
+      </div>
+
+      <!-- Live Map -->
+      <div id="mapStatus" style="color:#1565c0;margin-top:6px;margin-bottom:6px">Connecting...</div>
+      <div id="liveMap" style="height:360px;border-radius:10px;margin-bottom:12px"></div>
+
+      <div style="overflow:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Route</th>
+              <th>Status</th>
+              <th>ETA</th>
+              <th>Next Stop</th>
+              <th>Vehicle</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="footer">
+        <div id="lastUpdated">Last updated: —</div>
+        <div>Data is mocked. Connect API for real-time GPS feed.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tbody = document.getElementById('tbody');
+    const q = document.getElementById('q');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const lastUpdated = document.getElementById('lastUpdated');
+
+    const vehicles = ['MH01AB1234','MH02CD5678','KA05EF9012','DL4CAF2020','WB20GH3030'];
+
+    function randomInt(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+
+    function sampleRoutes(){
+      return [
+        {route:'24A',name:'Airport — Central',status:'on_time'},
+        {route:'12B',name:'City Mall — Riverside',status:'delayed'},
+        {route:'45C',name:'North Park — Old Town',status:'arrived'},
+        {route:'7X', name:'Station — University', status:'on_time'},
+        {route:'90', name:'Industrial Area — Central', status:'on_time'},
+      ]
+    }
+
+    function fetchMockData(){
+      const base = sampleRoutes();
+      return base.map(r=>{
+        const eta = r.status==='arrived'?0:randomInt(1,18);
+        const delay = r.status==='delayed'?randomInt(3,20):0;
+        const vehicle = vehicles[randomInt(0, vehicles.length-1)];
+        const locs = ['Main St & 5th','Central Station','Market Rd','Riverside Blvd','Gate 3'];
+        const loc = locs[randomInt(0,4)];
+        return {
+          route:r.route,
+          name:r.name,
+          status:r.status,
+          eta: eta + (delay>0?(' + '+delay+' min delay'):''),
+          next_stop: loc,
+          vehicle
+        }
+      })
+    }
+
+    let latestData=[];
+
+    function renderTable(data){
+      tbody.innerHTML='';
+      if(!data.length){
+        tbody.innerHTML='<tr><td colspan="5" class="muted-small">No vehicles found</td></tr>';
+        return;
+      }
+      data.forEach(item=>{
+        const tr=document.createElement('tr');
+        tr.innerHTML=`
+          <td data-label="Route"><div class="route">${item.route}</div><div class="muted-small">${item.name}</div></td>
+          <td data-label="Status"><span class="badge ${item.status==='on_time'?'ok':item.status==='delayed'?'delayed':'off'}">${item.status==='on_time'?'On time':item.status==='delayed'?'Delayed':'Arrived'}</span></td>
+          <td data-label="ETA">${item.eta}</td>
+          <td data-label="Next Stop">${item.next_stop}</td>
+          <td data-label="Vehicle">${item.vehicle}</td>
+        `;
+        tbody.appendChild(tr);
+      })
+    }
+
+    function applyFiltersAndRender(){
+      const term=q.value.trim().toLowerCase();
+      let filtered=latestData.slice();
+      if(term) filtered=filtered.filter(i=>(i.route+' '+i.name+' '+i.next_stop+' '+i.vehicle).toLowerCase().includes(term));
+      renderTable(filtered);
+    }
+
+    function refresh(){
+      latestData=fetchMockData();
+      applyFiltersAndRender();
+      lastUpdated.textContent='Last updated: '+new Date().toLocaleTimeString();
+    }
+
+    q.addEventListener('input',applyFiltersAndRender);
+    refreshBtn.addEventListener('click',refresh);
+
+    refresh();
+    setInterval(refresh,12000);
+  </script>
+
+  <script>
+    (function(){
+      try{
+        // explicit checks with helpful messages when a dependency is missing
+        if (typeof L === 'undefined') throw new Error('Leaflet library not loaded (leaflet.js missing)');
+        const SOCKET_AVAILABLE = (typeof io !== 'undefined');
+        if (SOCKET_AVAILABLE){
+          var socket = io();
+        } else {
+          console.warn('Socket.IO client not available; live updates will be disabled.');
+        }
+        const map = L.map('liveMap').setView([22.5726, 88.3639], 6);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+        const markers = {};
+        function addOrUpdateMarker(d){
+          const lat = parseFloat(d.lat);
+          const lng = parseFloat(d.lng);
+          if(!lat || !lng) return;
+          const id = d.bus_id || (lat+','+lng);
+          if(markers[id]){
+            markers[id].setLatLng([lat,lng]);
+          } else {
+            markers[id] = L.marker([lat,lng]).addTo(map).bindPopup(`${d.bus_id || ''}<br>${d.route || ''}`);
+          }
+        }
+
+        const mapStatus = document.getElementById('mapStatus');
+        // initial load from API
+        fetch('/api/bus_status').then(r=>r.json()).then(data=>{
+          if(Array.isArray(data) && data.length>0){ data.forEach(addOrUpdateMarker); mapStatus.innerText = 'Showing ' + data.length + ' buses'; }
+          else mapStatus.innerText = 'No active buses right now.';
+          setTimeout(()=>map.invalidateSize && map.invalidateSize(),200);
+        }).catch((err)=>{ mapStatus.innerText = 'Could not fetch bus status: ' + (err && err.message ? err.message : err); });
+
+        if (SOCKET_AVAILABLE) {
+          socket.on('connect', ()=>{ mapStatus.innerText = 'Connected (live updates enabled)'; });
+          socket.on('disconnect', ()=>{ mapStatus.innerText = 'Disconnected from live updates'; });
+          socket.on('bus_location', (payload)=>{ try{ addOrUpdateMarker(payload); mapStatus.innerText = 'Live update: ' + (payload.bus_id||'') + ' @ ' + new Date(payload.timestamp||Date.now()).toLocaleTimeString(); }catch(e){console.warn(e)} });
+        } else {
+          mapStatus.innerText = 'Live updates disabled (Socket.IO not available). Showing latest snapshot.';
+        }
+
+        // hook refresh to reload markers + table data
+        document.getElementById('refreshBtn').addEventListener('click', ()=>{
+          fetch('/api/bus_status').then(r=>r.json()).then(data=>{ if(Array.isArray(data)){ data.forEach(addOrUpdateMarker); mapStatus.innerText = 'Showing ' + data.length + ' buses'; setTimeout(()=>map.invalidateSize && map.invalidateSize(),200); } });
+          refresh();
+        });
+
+      }catch(e){ console.error('Live map init failed', e); if(document.getElementById('mapStatus')){ document.getElementById('mapStatus').innerText = 'Live map initialization failed: ' + (e && e.message ? e.message : e); } }
+    })();
+  </script>
+</body>
+</html>

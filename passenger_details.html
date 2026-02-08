@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Passenger Details</title>
+  <link rel="icon" href="Group2.jpg">
+  <style>
+    body{font-family:Segoe UI, sans-serif;background:#f4f7fb;margin:0;padding:20px}
+    .card{max-width:720px;margin:20px auto;background:#fff;padding:20px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,0.06)}
+    label{display:block;margin-top:12px;font-weight:600}
+    input,textarea,select{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;margin-top:6px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .actions{margin-top:14px;display:flex;gap:10px}
+    .btn{background:#1565c0;color:#fff;padding:10px 14px;border-radius:8px;border:none;cursor:pointer}
+    .btn.secondary{background:#ccc;color:#111}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Passenger Details</h2>
+    <p>Please confirm passenger information before payment.</p>
+
+    <form method="POST" action="/passenger/details">
+      <div class="row">
+        <div>
+          <label>First name</label>
+          <input name="first_name" value="{{ user.first_name if user and user.first_name else params.get('first_name','') }}" required />
+        </div>
+        <div>
+          <label>Last name</label>
+          <input name="last_name" value="{{ user.last_name if user and user.last_name else params.get('last_name','') }}" />
+        </div>
+      </div>
+
+      <label>Phone</label>
+      <input name="phone" value="{{ user.phone if user and user.phone else params.get('phone','') }}" required />
+
+      <label>Email</label>
+      <input name="email" type="email" value="{{ user.email if user and user.email else params.get('email','') }}" required />
+
+      <label>Address</label>
+      <textarea name="address">{{ params.get('address','') }}</textarea>
+
+      <div class="row">
+        <div>
+          <label>From</label>
+          <input name="source" value="{{ params.get('source','') }}" required />
+        </div>
+        <div>
+          <label>To</label>
+          <input name="destination" value="{{ params.get('destination','') }}" required />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Seats</label>
+          <input name="seats" value="{{ params.get('seats','') }}" />
+        </div>
+        <div>
+          <label>Journey date</label>
+          <input name="journey_date" type="date" value="{{ params.get('journey_date','') }}" />
+        </div>
+      </div>
+
+      <input type="hidden" name="bus_id" value="{{ params.get('bus_id','') }}" />
+
+      <div class="actions">
+        <button class="btn" type="submit">Continue to Payment</button>
+        <a href="/bookseat" class="btn secondary">← Back</a>
+      </div>
+    </form>
+  </div>
+</body>
+</html>

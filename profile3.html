@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GoBus - Profile Page</title>
+  <link rel="icon" href="Group2.jpg">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      color: #1b1d1e;
+      display: flex;
+      flex-direction: column;
+      min-height: 95vh;
+    }
+    .logo-container {
+      display: flex;
+      align-items: center;
+      background-color: rgb(161, 205, 239);
+      padding: 6px 12px;
+      border-radius: 40px;
+      position: sticky;
+    }
+    .logo-container img {
+      height: 45px;
+      width: 45px;
+      margin-right: 10px;
+      border-radius: 50%;
+    }
+    .logo-text {
+      font-size: 20px;
+      font-weight: 700;
+      color: black;
+      letter-spacing: 0.08em;
+      user-select: none;
+    }
+
+    /* Back button */
+    .back-btn {
+      position:absolute;
+      top: 120px;
+      left: 35px;
+      background: #808b8f;
+      color: #fff;
+      border-radius: 5%;
+      width: 55px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(157, 149, 149, 0.2);
+      transition: background 0.3s, transform 0.2s;
+      z-index: 1000;
+      text-decoration: none;
+    }
+    .back-btn:hover {
+      background: #1f232a;
+      transform: scale(1.1);
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #0d0d0e;
+      padding: 14px 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    header img {
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 30px;
+      font-weight: bold;
+    }
+
+    .main-content {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background: rgba(249, 249, 250, 0.85);
+      border-radius: 5px;
+      margin: 18px;
+      padding: 40px 11px;
+      box-shadow: 0 4px 19px rgba(0,0,0,0.2);
+    }
+    .content-box {
+      width: 100%;
+      max-width: 1100px;
+    }
+
+    .profile-header {
+      display: flex;
+      flex-direction: column; 
+      align-items: center;    
+      margin-bottom: 30px;
+      padding: 2px;
+      border-radius: 20px;
+    }
+
+    .profile-header img {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;   
+      border: 5px solid #616467;
+      object-fit: cover;    
+      background: #e3f2fd;
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 2fr));
+      gap: 24px;
+    }
+    .card {
+      background: #dbe4fe;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.3s ease;
+    }
+    .card:hover {
+      transform: translateY(-6px) scale(1.02);
+    }
+    .card .info {
+      flex: 1;
+      margin-left: 12px;
+    }
+    .card h3 {
+      margin: 0;
+      font-size: 18px;
+      color: #0d0d0e;
+    }
+    .card p {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: #0f1113;
+    }
+    .card button {
+      background: linear-gradient(135deg, #5b85ab, #6cb7f8);
+      border: none;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .card button:hover {
+      background: linear-gradient(135deg, #4a6f8c, #5b85ab);
+    }
+
+    /* Switch button */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 70px;
+      height: 30px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #ccc;
+      border-radius: 30px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 26px; width: 26px;
+      left: 2px; bottom: 2px;
+      background-color: white;
+      border-radius: 50%;
+      transition: transform 0.3s ease;
+    }
+    input:checked + .slider { background-color: #4CAF50; }
+    input:checked + .slider:before { transform: translateX(40px); }
+    .slider::after {
+      content: "OFF";
+      color: white;
+      position: absolute;
+      right: 10px; top: 5px;
+      font-size: 12px;
+    }
+    input:checked + .slider::after { content: "ON"; left: 10px; }
+
+    /* Footer buttons center */
+    .footer {
+      text-align: center;
+      margin-top: 30px;
+    }
+    .footer button {
+      margin: 10px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      font-weight: 600;
+      color: #fff;
+    }
+    .footer .logout { background: linear-gradient(135deg, #e53935, #c62828); }
+    .footer .info { background: linear-gradient(135deg, #64b5f6, #1e88e5); }
+
+    .edit-icon {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: #1976d2;
+      color: #fff;
+      border-radius: 50%;
+      padding: 7px;
+      cursor: pointer;
+      font-size: 18px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      transition: background 0.2s;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .edit-icon:hover {
+      background: #0d47a1;
+    }
+    @media (max-width: 500px) {
+      .grid {
+        grid-template-columns: 1fr;
+
+   
+    }
+      
+  }
+  @media (max-width: 500px) {
+      .logo-container{
+        height:27px;
+        width:80px;
+        padding: 10px;
+        margin-left: -11px;
+      }
+      header{
+      height:40px;
+      }
+      .logo-container img {
+        height: 35px;
+        width: 35px;
+      }
+      .logo-text {
+        font-size: 15px;
+    }
+    .back-btn {
+      width: 50px;
+      height: 30px;
+      font-size: 16px;
+      top: 99px;
+      left: 30px;
+    }
+   a{
+    margin-left: 5px;
+   }
+
+  }
+
+  </style>
+</head>
+<body>
+   <header>
+    <div class="logo-container" title="Go Bus">
+      <img src="Group2.jpg" alt="GoBus Logo" />
+      <div class="logo-text">Go Bus</div>
+    </div>
+  </header>
+
+  <!-- Back Button -->
+  <a href="GoBus_homepage.html"  class="back-btn" title="Back to Home">
+    <i class="fa fa-arrow-left"></i>
+  </a>
+
+  <!-- Middle section -->
+  <div class="main-content">
+    <div class="content-box">
+      <!-- Profile Info -->
+      <div class="profile-header">
+        <div style="position:relative;display:inline-block;">
+          <img id="profilePic" src="https://via.placeholder.com/90" alt="Profile Picture">
+          <label for="profileUpload" class="edit-icon" title="Edit Profile Picture">
+            <i class="fa fa-pencil"></i>
+          </label>
+          <input type="file" id="profileUpload" accept="image/*" style="display:none;">
+        </div>
+        <h2 style="margin-top:10px;"></h2>
+      </div>
+
+      <!-- Cards -->
+      <div class="grid">
+        <div class="card">
+          <span class="icon">👤</span>
+          <div class="info">
+            <h3>Manage Profile</h3>
+            <p>Edit personal information</p>
+          </div>
+          <a href="manageprofile.html" target="_self"><button>Edit</button></a>
+        </div>
+
+        <div class="card">
+          <span class="icon">🎟</span>
+          <div class="info">
+            <h3>Ticket Status</h3>
+            <p>View your booked tickets</p>
+          </div>
+         <a href="tikethistorty.html"target="_self"> <button>Check</button></a>
+        </div>
+
+        <div class="card">
+          <span class="icon">💳</span>
+          <div class="info">
+            <h3>Payment History</h3>
+            <p>Payment methods & history</p>
+          </div>
+          <a href="pymenthistorty2.html"target="_self"><button>check</button></a>
+        </div>
+
+        <div class="card">
+          <span class="icon">🔔</span>
+          <div class="info">
+            <h3>Notifications</h3>
+            <p>Manage alerts & updates</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Footer Buttons (centered) -->
+      <div class="footer">
+        <button class="logout">Logout</button>
+        <a href="moreinfo.html"target="_self"><button class="info">More Info</button></a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      // Load username from localStorage (set during login)
+      let username = localStorage.getItem('userName');
+      if (!username || username.trim().length === 0) {
+        username = "rajeshjana";
+      }
+      document.querySelector('.profile-header h2').textContent = username;
+
+      // Load saved profile image if available
+      const savedPic = localStorage.getItem('profilePic');
+      document.getElementById('profilePic').src = savedPic || "https://via.placeholder.com/90";
+
+      // Add click alerts for card buttons
+      document.querySelectorAll('.card button').forEach(button => {
+        button.addEventListener('click', () => {
+          alert(`You clicked on ${button.parentElement.querySelector('h3').innerText}`);
+        });
+      });
+
+      // Logout button
+      document.querySelector('.logout').addEventListener('click', () => {
+        localStorage.clear(); 
+        // clears all saved data
+        window.location.href = "login.html"; 
+        alert("account logged out!") // redirect to login
+      });
+
+      // Info button
+      document.querySelector('.info').addEventListener('click', () => {
+        alert('More info about GoBus services.');
+      });
+
+      // Profile picture upload & save
+      document.getElementById('profileUpload').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function(evt) {
+            document.getElementById('profilePic').src = evt.target.result;
+            localStorage.setItem('profilePic', evt.target.result);
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

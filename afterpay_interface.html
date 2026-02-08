@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GoBus - Ticket</title>
+  <style>
+    :root {
+      --primary: #1e88e5;
+      --secondary: #1565c0;
+      --muted: #6c757d;
+      --card-bg: #ffffff;
+      --bg: #f0f4ff;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      margin: 0;
+      padding: 0;
+      color: #0d47a1;
+    }
+
+    /* ---------- HEADER ---------- */
+    header {
+      background: var(--card-bg);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:12px 24px;
+      border-bottom:1px solid #e0e6ed;
+      box-shadow:0 2px 6px rgba(0,0,0,0.05);
+      position: sticky;
+      top:0;
+      z-index:1000;
+    }
+    .logo-container {
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .logo-container img {
+      height:40px;
+      width:40px;
+      border-radius:50%;
+    }
+    .logo-text {
+      font-size:20px;
+      font-weight:700;
+      color: var(--secondary);
+    }
+
+    /* ---------- MAIN CONTAINER ---------- */
+    .container {
+      max-width:1100px;
+      margin:24px auto;
+      padding:0 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* ---------- TICKET ---------- */
+    .ticket-box {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 500px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      border: 3px solid var(--secondary);
+    }
+
+    .ticket-header {
+      background: var(--secondary);
+      color: #fff;
+      text-align: center;
+      padding: 10px;
+      font-size: 20px;
+      font-weight: bold;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+
+    .ticket-info p {
+      margin: 6px 0;
+      font-size: 15px;
+      word-wrap: break-word;
+    }
+
+    .highlight {
+      font-weight: bold;
+      color: #d32f2f;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      margin-top: 15px;
+      color: #444;
+    }
+
+    /* ---------- RESPONSIVE ---------- */
+    @media (max-width: 600px) {
+      .ticket-box {
+        padding: 15px;
+        border-width: 2px;
+      }
+      .ticket-header {
+        font-size: 18px;
+        padding: 8px;
+      }
+      .ticket-info p {
+        font-size: 14px;
+      }
+      .logo-text {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header>
+    <div class="logo-container">
+      <img src="Group2.jpg" alt="GoBus Logo">
+      <div class="logo-text">GoBus</div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <div class="container">
+    <div class="ticket-box">
+      <div class="ticket-header">GoBus - Happy Journey</div>
+
+      <div class="ticket-info">
+        <p><strong>Passenger:</strong> {{ ticket.get('passenger','-') if ticket else '—' }}</p>
+        <p><strong>Bus:</strong> {{ ticket.get('bus','-') if ticket else '—' }}</p>
+        <p><strong>Route:</strong> {{ ticket.get('route','-') if ticket else '—' }}</p>
+        <p><strong>Date:</strong> {{ ticket.get('date','-') if ticket else '—' }}</p>
+        <p><strong>Seat:</strong> {{ ticket.get('seat','-') if ticket else '—' }}</p>
+        <p><strong>OTP:</strong> <span class="highlight">{{ ticket.get('otp','-') if ticket else '—' }}</span></p>
+        <p><strong>Booking ID:</strong> {{ ticket.get('booking_id','-') }}</p>
+      </div>
+
+      <div class="footer">
+        For support, call GoBus helpline: 1800-111-222<br>
+        © 2025 GoBus Pvt Ltd
+      </div>
+    </div>
+  </div>
+
+ </body>
+</html>

@@ -1,0 +1,26 @@
+{% extends 'base_login.html' %}
+
+{% block title %}Conductor Dashboard{% endblock %}
+
+{% block content %}
+<style>
+  .card { width:420px;padding:35px;border-radius:16px;background:rgba(255,255,255,0.12);backdrop-filter:blur(12px);box-shadow:0 8px 30px rgba(0,0,0,0.4);text-align:center;margin:40px auto;color:white }
+  .card h2{margin-bottom:10px}
+  .card p{margin-bottom:20px}
+  .card a button{width:100%;padding:12px;border-radius:8px;border:none;font-size:16px;font-weight:bold;cursor:pointer;margin-bottom:12px}
+  .verify{background:#00ffcc}
+  .live{background:#1976d2;color:#fff}
+  .logout{background:#ff6b6b;color:#fff}
+</style>
+
+<div style="background:linear-gradient(135deg,#141e30,#243b55);padding:30px;border-radius:10px">
+  <div class="card">
+    <h2>Welcome Conductor 👋</h2>
+    <p>Verify passenger tickets quickly and securely using OTP.</p>
+    <a href="{{ url_for('verify_otp') }}"><button class="verify">Verify Passenger OTP</button></a>
+    <a href="{{ url_for('conductor_live') }}"><button class="live">Share Live Location</button></a>
+    <a href="{{ url_for('logout') }}"><button class="logout">Logout</button></a>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment History</title>
+  <link rel="icon" href="Group2.jpg">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --primary: #1e88e5;
+      --secondary: #1565c0;
+      --bg: #f5faff;
+      --card-bg: #ffffff;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: #333;
+      padding: 10px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #79aed6 0%, #5a96c0 100%);
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-container img {
+      height: 40px;
+      width: 40px;
+      border-radius: 50%;
+    }
+
+    .logo-text {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.05em;
+      user-select: none;
+    }
+
+    h2 {
+      color: #1565c0;
+      margin-bottom: 15px;
+      font-size: 22px;
+    }
+
+    .search-filter {
+      background: #e8eff3;
+      border: 1px solid #0f0f0f;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .back-btn {
+      background: #313c4e;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      transition: background 0.3s, transform 0.2s;
+      text-decoration: none;
+      margin-bottom: 10px;
+    }
+
+    .back-btn:hover {
+      background: #0d47a1;
+      transform: scale(1.05);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    input, select {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 14px;
+      width: 100%;
+    }
+
+    button {
+      padding: 10px 15px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: var(--secondary);
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      margin-bottom: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card-bg);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+
+    th {
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    th:hover {
+      background: var(--secondary);
+    }
+
+    tr:hover {
+      background: #f5f5f5;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .pagination {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .pagination button {
+      min-width: 80px;
+    }
+
+    #pageInfo {
+      align-self: center;
+      font-weight: 500;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal-content {
+      background: var(--card-bg);
+      padding: 25px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 450px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 8px 30px rgba(0, 102, 204, 0.2);
+      border: 2px solid #e8f2ff;
+    }
+
+    .modal-content h3 {
+      color: #0066cc;
+      margin-bottom: 15px;
+      font-size: 20px;
+    }
+
+    .modal-content p {
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .modal-content button {
+      margin-top: 15px;
+      width: 100%;
+      margin-right: 0;
+    }
+
+    .modal-content button:not(:last-child) {
+      margin-bottom: 10px;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      body {
+        padding: 8px;
+      }
+
+      header {
+        padding: 10px;
+      }
+
+      .logo-container img {
+        height: 35px;
+        width: 35px;
+      }
+
+      .logo-text {
+        font-size: 16px;
+      }
+
+      h2 {
+        font-size: 18px;
+      }
+
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      table {
+        font-size: 13px;
+      }
+
+      th, td {
+        padding: 10px 8px;
+      }
+    }
+
+    @media (max-width: 500px) {
+      body {
+        padding: 5px;
+      }
+
+      header {
+        padding: 8px;
+        margin-bottom: 15px;
+      }
+
+      .logo-container img {
+        height: 32px;
+        width: 32px;
+      }
+
+      .logo-text {
+        font-size: 14px;
+      }
+
+      h2 {
+        font-size: 16px;
+        margin-bottom: 12px;
+      }
+
+      .search-filter {
+        padding: 12px;
+        margin-bottom: 15px;
+      }
+
+      .back-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 16px;
+        margin-bottom: 8px;
+      }
+
+      .controls {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      input, select, button {
+        padding: 8px;
+        font-size: 13px;
+      }
+
+      .table-wrapper {
+        margin-bottom: 15px;
+      }
+
+      table {
+        font-size: 12px;
+      }
+
+      th, td {
+        padding: 8px 6px;
+        font-size: 12px;
+      }
+
+      .pagination {
+        gap: 5px;
+        margin-top: 15px;
+      }
+
+      .pagination button {
+        min-width: 70px;
+        padding: 8px 10px;
+        font-size: 12px;
+      }
+
+      #pageInfo {
+        font-size: 12px;
+      }
+
+      .modal {
+        padding: 10px;
+      }
+
+      .modal-content {
+        padding: 20px;
+        max-width: 95%;
+      }
+
+      .modal-content p {
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo-container" title="Go Bus">
+      <img src="Group2.jpg" alt="GoBus Logo" />
+      <div class="logo-text">Go Bus</div>
+    </div>
+  </header>
+
+  <div class="search-filter">
+    <a href="profile3.html" class="back-btn" title="Back to Profile">
+      <i class="fa fa-arrow-left"></i>
+    </a>
+    <h2>Payment History</h2>
+    <div class="controls">
+      <input type="text" id="search" placeholder="Search by ID...">
+      <select id="methodFilter">
+        <option value="">All Methods</option>
+        <option value="Card">Card</option>
+        <option value="UPI">UPI</option>
+      </select>
+      <select id="statusFilter">
+        <option value="">All Status</option>
+        <option value="Success">Success</option>
+        <option value="Failed">Failed</option>
+      </select>
+      <input type="date" id="dateFilter">
+      <button onclick="exportCSV()">Export CSV</button>
+    </div>
+  </div>
+
+  {% if payments and payments|length > 0 %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Date</th>
+            <th>Method</th>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in payments %}
+            <tr>
+              <td>{{ p.get('payment_id', p.get('_id','-')) }}</td>
+              <td>{{ p.get('created_at','-') }}</td>
+              <td>{{ p.get('method','-') }}</td>
+              <td>₹{{ p.get('amount','-') }}</td>
+              <td>{{ 'Success' if p.get('otp_verified') else 'Pending' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="table-wrapper">
+      <table id="paymentTable">
+        <thead>
+          <tr>
+            <th onclick="sortTable(0)">ID</th>
+            <th onclick="sortTable(1)">Date</th>
+            <th onclick="sortTable(2)">Method</th>
+            <th onclick="sortTable(3)">Amount</th>
+            <th onclick="sortTable(4)">Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  {% endif %}
+
+  <div class="pagination">
+    <button onclick="prevPage()">« Prev</button>
+    <span id="pageInfo"></span>
+    <button onclick="nextPage()">Next »</button>
+  </div>
+
+  <div class="modal" id="detailModal">
+    <div class="modal-content">
+      <h3>Transaction Details</h3>
+      <div id="modalBody"></div>
+      <button onclick="downloadReceipt()">Download Receipt</button>
+      <button onclick="closeModal()">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const SAMPLE_DATA = [
+      {id: 'TXN001', date: '2025-09-01', method: 'Card', amount: '250', status: 'Success'},
+      {id: 'TXN002', date: '2025-09-03', method: 'UPI', amount: '150', status: 'Failed'},
+      {id: 'TXN003', date: '2025-09-05', method: 'Card', amount: '300', status: 'Success'},
+      {id: 'TXN004', date: '2025-09-07', method: 'Card', amount: '200', status: 'Success'},
+      {id: 'TXN005', date: '2025-09-09', method: 'UPI', amount: '175', status: 'Success'},
+      {id: 'TXN006', date: '2025-09-11', method: 'Card', amount: '425', status: 'Failed'},
+    ];
+
+    let currentPage = 1;
+    const rowsPerPage = 5;
+    let filteredData = SAMPLE_DATA;
+
+    function renderTable() {
+      const tbody = document.querySelector('#paymentTable tbody');
+      tbody.innerHTML = '';
+      let start = (currentPage - 1) * rowsPerPage;
+      let end = start + rowsPerPage;
+      let pageData = filteredData.slice(start, end);
+      
+      for (let row of pageData) {
+        tbody.innerHTML += `
+          <tr>
+            <td>${row.id}</td>
+            <td>${row.date}</td>
+            <td><strong>${row.method}</strong></td>
+            <td>₹${row.amount}</td>
+            <td><span style="color: ${row.status === 'Success' ? '#4caf50' : '#f44336'}">${row.status}</span></td>
+            <td><button onclick="openModal('${row.id}')">View</button></td>
+          </tr>
+        `;
+      }
+      const totalPages = Math.ceil(filteredData.length / rowsPerPage);
+      document.getElementById('pageInfo').innerText = `${currentPage}/${totalPages}`;
+    }
+
+    function prevPage() { 
+      if (currentPage > 1) { 
+        currentPage--; 
+        renderTable(); 
+      } 
+    }
+
+    function nextPage() { 
+      if (currentPage * rowsPerPage < filteredData.length) { 
+        currentPage++; 
+        renderTable(); 
+      } 
+    }
+
+    document.getElementById('search').addEventListener('input', filterData);
+    document.getElementById('methodFilter').addEventListener('change', filterData);
+    document.getElementById('statusFilter').addEventListener('change', filterData);
+    document.getElementById('dateFilter').addEventListener('change', filterData);
+
+    function filterData() {
+      const search = document.getElementById('search').value.toLowerCase();
+      const method = document.getElementById('methodFilter').value;
+      const status = document.getElementById('statusFilter').value;
+      const date = document.getElementById('dateFilter').value;
+      
+      filteredData = SAMPLE_DATA.filter(r =>
+        (!search || r.id.toLowerCase().includes(search)) &&
+        (!method || r.method === method) &&
+        (!status || r.status === status) &&
+        (!date || r.date === date)
+      );
+      currentPage = 1;
+      renderTable();
+    }
+
+    function sortTable(colIndex) {
+      const keys = ['id', 'date', 'method', 'amount', 'status'];
+      const key = keys[colIndex];
+      filteredData.sort((a, b) => (a[key] > b[key] ? 1 : -1));
+      renderTable();
+    }
+
+    function openModal(id) {
+      const txn = SAMPLE_DATA.find(r => r.id === id);
+      document.getElementById('modalBody').innerHTML = `
+        <p><b>ID:</b> ${txn.id}</p>
+        <p><b>Date:</b> ${txn.date}</p>
+        <p><b>Method:</b> ${txn.method}</p>
+        <p><b>Amount:</b> ₹${txn.amount}</p>
+        <p><b>Status:</b> <span style="color: ${txn.status === 'Success' ? '#4caf50' : '#f44336'}">${txn.status}</span></p>
+      `;
+      document.getElementById('detailModal').style.display = 'flex';
+    }
+
+    function closeModal() { 
+      document.getElementById('detailModal').style.display = 'none'; 
+    }
+
+    function downloadReceipt() { 
+      alert('Receipt downloaded!'); 
+    }
+
+    function exportCSV() {
+      let csv = 'ID,Date,Method,Amount,Status\n';
+      for (let r of filteredData) {
+        csv += `${r.id},${r.date},${r.method},${r.amount},${r.status}\n`;
+      }
+      let blob = new Blob([csv], { type: 'text/csv' });
+      let url = window.URL.createObjectURL(blob);
+      let a = document.createElement('a');
+      a.href = url;
+      a.download = 'payment_history.csv';
+      a.click();
+      window.URL.revokeObjectURL(url);
+    }
+
+    renderTable();
+  </script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Live Map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>body{margin:0;height:100vh}#map{height:100%}</style>
+</head>
+<body>
+  <div id="map"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const map = L.map('map').setView([22.5726,88.3639], 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+    async function loadStatuses(){
+      try{
+        const res = await fetch('/api/bus_status');
+        const data = await res.json();
+        data.forEach(d => {
+          L.marker([d.lat, d.lng]).addTo(map).bindPopup(`${d.bus_id}<br>${d.route || ''}`);
+        });
+      }catch(e){console.error(e)}
+    }
+    loadStatuses();
+  </script>
+</body>
+</html>

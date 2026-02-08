@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GoBus</title>
+  <link rel="icon" href="Group2.jpg">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #1e88e5;
+      --secondary: #1565c0;
+      --accent: #64b5f6;
+      --bg: #f5faff;
+      --card-bg: #ffffff;
+      --text: #0d1b2a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background: var(--bg); color: var(--text); }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e0e6ed;
+      padding: 12px 20px;
+      background: var(--card-bg);
+      position: relative;
+      top: 0;
+      z-index: 1000;
+    }
+    .logo-container {
+      display: flex;
+      align-items: center;
+      background-color: rgb(161, 205, 239);
+      padding: 6px 12px;
+      border-radius: 40px;
+      position: sticky;
+    }
+    .logo-container img {
+      height: 45px;
+      width: 45px;
+      margin-right: 10px;
+      border-radius: 50%;
+    }
+    .logo-text {
+      font-size: 20px;
+      font-weight: 700;
+      color: black;
+      letter-spacing: 0.08em;
+      user-select: none;
+    }
+    
+    .nav-profile-bar {
+      display: flex;
+      align-items: center;
+      margin: 1px;
+      gap: 20px;
+      padding-left:10px;
+      height:53px;
+      background: var(--card-bg);
+      border: 2px solid #b0c5db;
+      position: sticky;
+      top: 0;   
+      z-index: 1000;
+      background:#def1fa;
+    }
+    nav {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+    nav a {
+      text-decoration: none;
+      color: black;
+      font-weight: 500;
+      position: relative;
+      padding: 10px;
+      font-size: 16px;
+      transition: color 0.3s;
+      font-family: 'Segoe UI', sans-serif;
+      
+    }
+    nav a i {
+      color: inherit;
+      filter: none !important;
+    }
+    nav a::after {
+      content: "";
+      display: block;
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 8px;
+      height: 2px;
+      background: var(--primary);
+      transform: scaleX(0);
+      transition: transform 0.3s;
+    }
+    nav a:hover::after {
+      transform: scaleX(1);
+    }
+    nav a:hover { 
+      color: var(--primary); 
+    }
+    nav a:hover i {
+      color: inherit !important;
+      filter: none !important;
+    }
+    .profile {
+      display: flex;
+      align-items:center;
+      gap: 8px;
+      margin-left: auto;
+    }
+    .profile-img, .profile-letter {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: bold;
+      color: #fff;
+      background: var(--primary);
+      text-transform: uppercase;
+    }
+    .profile-name {
+      font-weight: 500;
+      color:black;
+      font-size: 15px;
+      max-width: 120px;
+      padding-right: 50px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    
+    .hamburger {
+      flex-direction: column;
+      cursor: pointer;
+      gap: 6px;
+      display: none;
+      margin-left: 0;
+      margin-right: auto;
+    }
+    .hamburger span {
+      width: 26px;
+      height: 3px;
+      background:black;
+      border-radius: 2px;
+      transition: background 0.3s;
+    }
+    .hamburger:hover span {
+      background: var(--primary);
+      color: var(--primary);
+    }
+   
+    .slidebar {
+      position: fixed;
+      top: 88px;
+      left: -250px;
+      width: 250px;
+      height: calc(100vh - 88px);
+      background: #d6dadd;
+      color: #080808;
+      transition: left 0.3s;
+      z-index: 2000;
+      padding-top: 20px;
+      box-shadow: 2px 0 12px rgba(0,0,0,0.08);
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    .slidebar.active {
+      left: 0;
+    }
+    .slidebar ul {
+      list-style: none;
+      padding: 0;
+    }
+    .slidebar ul li {
+      padding: 15px 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.2s;
+      font-size: 17px;
+    }
+    .slidebar ul li:hover {
+      background: #89a1bc;
+    }
+    .slidebar ul li i {
+      width: 20px;
+    }
+    .slidebar-overlay {
+      position: fixed;
+      top: 84px;
+      left: 0;
+      width: 100vw;
+      height: calc(100vh - 70px);
+      background: rgba(246, 245, 245, 0.18);
+      z-index:1500 ;
+      display: none;
+    }
+    .slidebar-overlay.show {
+      display: block;
+    }
+    @media (min-width: 769px) {
+      .slidebar, .slidebar-overlay { display: none !important; }
+    }
+    a{
+      text-decoration: none;
+      user-select: none;
+      color: black;
+    }
+    a:hover{
+      color: #1a07ed;
+    }
+    .card {
+      background: var(--card-bg);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      margin-bottom: 5px;
+      padding: 40px;
+    }
+    .footer {
+      background: var(--card-bg);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      margin-bottom: 5px;
+      padding: 20px
+    }
+    .icon{
+      margin-right: 8px;
+      color:black;
+    }
+    #icon1:hover, #icon2:hover, #icon3:hover, #icon4:hover{
+      color: var(--primary);
+    }
+    #icon1, #icon2, #icon3, #icon4{
+      font-size: 1px;
+      margin-right: 10px;
+    }
+    nav li{
+      list-style: none;
+      display: inline-block;
+      margin-right: 20px;
+      font-size: 16px;
+      font-weight: 500;
+    }
+    h2 { margin-bottom: 10px; }
+    h3 { margin-bottom: 8px; color: var(--secondary); }
+    p { margin-bottom: 15px; color: #555; }
+    .categories { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .cat { flex: 1; text-align: center; padding: 12px; border-radius: 8px; border: 1px solid #ddd; cursor: pointer; font-weight: 600; background: #f1f3f5; color: var(--secondary);}
+    .cat.active { background: var(--primary); color: white; }
+    .form-column { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; position: relative;}
+    .input { padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; width: 100%; text-align: center;}
+    .swap-btn { background: var(--secondary); color: white; border: none; border-radius: 50%; width: 40px; height: 40px; cursor: pointer; font-size: 18px; position: absolute; top: 50%; right: 10px; transform: translateY(-50%);}
+    .btn { background: var(--primary); color: white; padding: 12px 18px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;}
+    .btn:hover { opacity: 0.9; }
+    .btn-secondary { background: var(--secondary); margin-top: 10px; width: 100%; }
+    .history { display: block; }
+    /* Previous searches - modern card list */
+    .previous-searches-header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+    .clear-btn { background: transparent; border: 1px solid #d0e6fc; color: var(--primary); padding: 6px 10px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    /* responsive search list: wrap on large screens, scroll on small */
+    .searches-list { display: flex; gap: 16px; overflow-x: auto; padding: 6px 2px; flex-wrap: wrap; align-items: flex-start; }
+    .search-card { flex: 0 1 260px; max-width: 320px; min-width: 220px; background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(250,250,255,0.8)); border-radius: 12px; box-shadow: 0 6px 18px rgba(19,64,121,0.06); padding: 12px 44px 12px 12px; position: relative; display:flex; flex-direction:column; gap:8px; border-left: 4px solid rgba(30,136,229,0.12); }
+    .search-top { display:flex; align-items:center; gap:10px; }
+    .search-icon { width:44px; height:44px; border-radius:10px; background: linear-gradient(135deg,var(--primary),var(--accent)); color:white; display:flex; align-items:center; justify-content:center; font-size:18px; }
+    .search-route { font-weight:700; font-size:14px; color: var(--text); }
+    .search-meta { display: none; }
+    .search-remove { position:absolute; top:10px; right:10px; background: rgba(0,0,0,0.06); border-radius:6px; width:28px; height:28px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+    .search-remove i { color:#243b55; }
+    .search-card:focus { outline: 2px solid rgba(30,136,229,0.18); }
+    .searches-list::-webkit-scrollbar { height:8px; }
+    .searches-list::-webkit-scrollbar-thumb { background: rgba(30,136,229,0.18); border-radius: 8px; }
+
+    @media (max-width: 600px) {
+      .searches-list { gap: 12px; }
+      .search-card { flex: 0 0 calc(100% - 32px); min-width: calc(100% - 32px); max-width: none; padding: 12px 44px 12px 12px; }
+      .search-remove { right: 12px; top: 12px; }
+    }
+    
+    /* Popular Routes Section */
+    .routes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-bottom: 20px; }
+    .route-card { background: linear-gradient(135deg, var(--accent) 0%, var(--primary) 100%); color: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); transition: transform 0.3s; cursor: pointer; }
+    .route-card:hover { transform: translateY(-5px); box-shadow: 0 8px 16px rgba(0,0,0,0.15); }
+    .route-title { font-weight: 600; font-size: 16px; margin-bottom: 8px; }
+    .route-info { font-size: 13px; opacity: 0.9; }
+    
+    /* FAQ Section */
+    .faq-container { max-width: 800px; margin: 0 auto; }
+    .faq-item { border: 1px solid #ddd; border-radius: 8px; margin-bottom: 10px; overflow: hidden; }
+    .faq-question { background: #f1f3f5; padding: 15px; cursor: pointer; font-weight: 600; display: flex; justify-content: space-between; align-items: center; transition: background 0.3s; }
+    .faq-question:hover { background: #e8eaed; }
+    .faq-answer { background: white; padding: 15px; color: #555; display: none; font-size: 14px; }
+    .faq-answer.show { display: block; }
+    .faq-toggle { color: var(--primary); font-weight: bold; transition: transform 0.25s ease; display: inline-block; }
+    .faq-toggle.rotated { transform: rotate(180deg); }
+    
+    /* About Abhi Bus Section */
+    .about-content { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; }
+    .about-text h3 { color: var(--primary); font-size: 24px; margin-bottom: 15px; }
+    .about-features { list-style: none; margin: 15px 0; }
+    .about-features li { padding: 8px 0; color: #555; display: flex; align-items: center; }
+    .about-features li:before { content: "✓"; color: var(--primary); font-weight: bold; margin-right: 10px; }
+    .about-image { text-align: center; }
+    .about-image img { max-width: 100%; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    
+    /* Footer Section */
+    .footer-main {
+       background: var(--text);
+        color: white;
+         padding: 40px 20px; 
+        }
+    .footer-content {
+       display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 30px;
+      max-width: 1200px;
+      margin: 0 auto; 
+          }
+    .footer-section h4 { margin-bottom: 15px; color: #64b5f6; font-size: 16px; }
+    .footer-section ul { list-style: none; }
+    .footer-section ul li { margin-bottom: 10px; }
+    .footer-section a { color: #b0bec5; text-decoration: none; transition: color 0.3s; }
+    .footer-section a:hover { color: white; }
+    .social-links { display: flex; gap: 15px; margin-top: 15px; }
+    .social-links a { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--primary); color: white; font-size: 18px; transition: all 0.3s; }
+    .social-links a:hover { background: var(--accent); transform: scale(1.1); }
+    .footer-bottom { text-align: center; border-top: 1px solid #444; margin-top: 20px; padding-top: 20px; color: #b0bec5; }
+    .footer-bottom p { margin: 5px 0; font-size: 14px; }
+
+
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+      .about-content { grid-template-columns: 1fr; }
+      .routes-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+      .footer-content { grid-template-columns: repeat(2, 1fr); }
+    }
+     @media (max-width: 768px) {
+      nav { display: none !important; }
+      .hamburger { display: flex!important; }
+      .routes-grid { grid-template-columns: 1fr; }
+      .footer-content { grid-template-columns: 1fr; }
+      .faq-container { max-width: 100%; }
+    }
+    @media (max-width: 500px) {
+      .logo-container{
+        height:40px;
+        width:100px;
+        padding: 10px;
+        margin-left: -15px;
+      }
+      header{
+      height:60px;
+      }
+      .logo-container img {
+        height: 35px;
+        width: 35px;
+      }
+      .logo-text {
+        font-size: 16px;
+    }
+    .nav-profile-bar{
+      height:40px;
+    }
+    .hamburger{
+      gap:4px;
+     
+    }
+    .profile-img, .profile-letter {
+      width: 30px;
+      height: 30px;
+      font-size: 10px;
+    
+    }
+    .profile-name {
+      font-size: 12px;
+      max-width: 80px;
+      padding-right: 8px;
+    }
+    .slidebar.active{
+      top: 60px;
+      width: 150px;
+      
+    }
+    .slidebar-overlay.show {
+      top: 60px;
+      height: calc(100vh - 60px);
+      
+    }
+    
+    
+  }
+    
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo-container" title="Go Bus">
+      <img src="Group2.jpg" alt="GoBus Logo" />
+      <div class="logo-text">Go Bus</div>
+    </div>
+  </header>
+
+  <section class="nav-profile-bar">
+    <nav >
+      <li><a href="GoBus_homepage.html"target="_self"><i class="fas fa-home"></i> Home</a></li>
+      <li><a href="reactivelive_status.html"target="_self"><i class="fa fa-map-marker"></i> Live Status</a></li>
+      <li><a href="tikethistorty.html"target="_self"><i class="fa fa-ticket"></i> Tickets</a></li>
+      <li><a href="profile3.html"target=" _self"><i class="fa fa-id-card"></i> profile</a></li>
+      <li><a href=" "target=" _self"><i class="fa fa-id-card"></i> emergency</a></li>
+    </nav>
+    <div class="hamburger" id="hamburger">
+      <span></span><span></span><span></span>
+    </div>
+    <a href="profile3.html" target="_self"class="profile" id="profileSection"></a>
+
+  </section>
+
+  <div class="slidebar" id="slidebar">
+    <ul>
+      <li><a href="GoBus_homepage.html"target="_self"><i class="fas fa-home"></i> Home</a></li>
+      <li><a href="reactivelive_status.html"target="_self"><i class="fa fa-map-marker"></i> Live Status</a></li>
+      <li><a href="tikethistorty.html"target="_self"><i class="fa fa-ticket"></i> Tickets</a></li>
+      <li><a href="profile3.html"target="_self"><i class="fa fa-id-card"></i> profile</a></li>
+      <li><a href=" "target=" _self"><i class="fa fa-id-card"></i> emergency</a></li>
+    </ul>
+  </div>
+  <div class="slidebar-overlay" id="slidebarOverlay"></div>
+
+  <section class="card">
+    <h2>Find Your Bus</h2>
+    <p>Search for Express, Local, or AC buses. Enter your route or bus number.</p>
+    <div class="categories">
+      <div class="cat active" onclick="selectCategory(this)">Express</div>
+      <div class="cat" onclick="selectCategory(this)">Local</div>
+      <div class="cat" onclick="selectCategory(this)">AC Bus</div>
+    </div>
+    <div class="form-column from-to-wrapper">
+      <input type="text" id="fromStand" class="input" placeholder="From Stand">
+      <input type="text" id="toStand" class="input" placeholder="To Stand">
+      <button class="swap-btn" onclick="swapStands()">⇅</button>
+    </div>
+    <div class="form-column">
+       <input type="text" id="busNumber" class="input" placeholder="Bus Number (optional)">
+      <button class="btn" onclick="searchBus()">Search</button>
+
+     
+    </div>
+  </section>
+
+  <section class="footer previous-searches card">
+    <div class="previous-searches-header">
+      <h2>Previous Searches</h2>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="clear-btn" id="clearSearches">Clear All</button>
+      </div>
+    </div>
+
+    <div class="searches-list" id="historyList" aria-live="polite">
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><i class="fas fa-route"></i> Popular Bus Routes</h2>
+    <p>Check out our most popular routes and book your tickets today!</p>
+    <div class="routes-grid">
+      
+      {% if buses %}
+        {% for bus in buses %}
+        <a href="/passenger/details?bus_id={{ bus._id }}&seats=1" style="text-decoration: none;">
+          <div class="route-card">
+            <div class="route-title">📍 {{ bus.route_name }}</div>
+            <div class="route-info">⚡ {{ bus.type }} | {{ bus.departure_time }} | ₹{{ bus.price }}</div>
+            <div style="margin-top:5px; font-size:12px; text-decoration:underline;">Book Now</div>
+          </div>
+        </a>
+        {% endfor %}
+      {% else %}
+        <p>No buses currently available.</p>
+      {% endif %}
+
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><i class="fas fa-question-circle"></i> FAQ - Bus Booking</h2>
+    <p>Get answers to common questions about booking and traveling with us</p>
+    <div class="faq-container">
+      <div class="faq-item">
+        <div class="faq-question" onclick="toggleFAQ(this)" aria-expanded="false">
+          <span>How do I book a bus ticket?</span>
+          <i class="fas fa-chevron-down faq-toggle" aria-hidden="true"></i>
+        </div>
+        <div class="faq-answer">
+          Simply select your route, choose your preferred bus, pick your seat, and complete the payment. You'll receive a confirmation email and SMS with your ticket details.
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question" onclick="toggleFAQ(this)" aria-expanded="false">
+          <span>Can I modify or cancel my booking?</span>
+          <i class="fas fa-chevron-down faq-toggle" aria-hidden="true"></i>
+        </div>
+        <div class="faq-answer">
+          Yes! You can modify or cancel your booking up to 12 hours before departure. A cancellation fee will apply based on your ticket type. Visit your ticket history for options.
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question" onclick="toggleFAQ(this)" aria-expanded="false">
+          <span>What payment methods are accepted?</span>
+          <i class="fas fa-chevron-down faq-toggle" aria-hidden="true"></i>
+        </div>
+        <div class="faq-answer">
+          We accept Credit Cards, Debit Cards, UPI, Wallets (PayTM, Google Pay, PhonePe), Internet Banking, and Cash on Booking options.
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question" onclick="toggleFAQ(this)" aria-expanded="false">
+          <span>What is your refund policy?</span>
+          <i class="fas fa-chevron-down faq-toggle" aria-hidden="true"></i>
+        </div>
+        <div class="faq-answer">
+          Refunds are processed within 7-10 business days. The amount depends on cancellation timing. Premium tickets have different refund policies.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><i class="fas fa-info-circle"></i> About GoBus </h2>
+    <div class="about-content">
+      <div class="about-text">
+        <h3>Welcome to GoBus - Your Trusted Travel Partner</h3>
+        <p>GoBus is a most reliable bus booking platform . We connect millions of travelers safely and comfortably across the country.</p>
+        <h3>Why Choose GoBus?</h3>
+        <ul class="about-features">
+          <li>5000+ Routes across kolkata</li>
+          <li>Premium Fleet with AC & Sleeper options</li>
+          <li>Real-time seat selection & tracking</li>
+          <li>24/7 Customer Support</li>
+          <li>Safe & Secure Payment Gateway</li>
+          <li>Instant Refunds & Easy Cancellations</li>
+        
+        </ul>
+      <div class="about-image">
+        <div style="background: linear-gradient(135deg, #1e88e5, #64b5f6); border-radius: 10px; padding: 40px; text-align: center; color: white;">
+          <i class="fas fa-bus" style="font-size: 80px; margin-bottom: 20px;"></i>
+          <h3 style="color: #080808;">GoBus</h3>
+          <p style="color: #e3f2fd;">Comfortable, Safe & On Time</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer-main">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h4><i class="fas fa-bus"></i> GoBus</h4>
+        <p style="color: #b0bec5; margin-bottom: 15px;">Your trusted partner for comfortable and affordable bus travel across kolkata.</p>
+        <div class="social-links">
+          <a href="https://facebook.com" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="https://twitter.com" target="_blank" title="Twitter"><i class="fab fa-twitter"></i></a>
+          <a href="https://instagram.com" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="https://youtube.com" target="_blank" title="YouTube"><i class="fab fa-youtube"></i></a>
+          <a href="https://linkedin.com" target="_blank" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+        </div>
+      </div>
+
+      <div class="footer-section">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="GoBus_homepage.html">Home</a></li>
+          <li><a href="bookseat.html">Book Ticket</a></li>
+          <li><a href="tikethistorty.html">My Tickets</a></li>
+          <li><a href="reactivelive_status.html">Live Status</a></li>
+          <li><a href="profile3.html">My Profile</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-section">
+        <h4>Information</h4>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Contact Us</a></li>
+          <li><a href="#">Terms & Conditions</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Refund Policy</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-section">
+        <h4>Contact & Support</h4>
+        <ul>
+          <li><i class="fas fa-phone"></i> +91 8927710029</li>
+          <li><i class="fas fa-envelope"></i> <a href="mailto:support@gobus.com">support@gobus.com</a></li>
+          <li><i class="fas fa-map-marker-alt"></i> located: barasat</li>
+          <li><i class="fas fa-clock"></i> Available:24hrs</li>
+        </ul>
+      </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2024 GoBus - All Rights Reserved | Designed with ❤️ for safe travel</p>
+      <p>Follow us on <a href="#" style="color: #64b5f6;">Facebook</a> | <a href="#" style="color: #64b5f6;">Instagram</a> | <a href="#" style="color: #64b5f6;">Google</a></p>
+    </div>
+  </footer>
+
+  <script>
+    // Hamburger slidebar logic
+    const hamburger = document.getElementById("hamburger");
+    const slidebar = document.getElementById("slidebar");
+    const slidebarOverlay = document.getElementById("slidebarOverlay");
+
+    hamburger.addEventListener("click", () => {
+      slidebar.classList.add("active");
+      slidebarOverlay.classList.add("show");
+      document.body.style.overflow = "hidden"; // Disable scrolling
+    });
+    slidebarOverlay.addEventListener("click", () => {
+      slidebar.classList.remove("active");
+      slidebarOverlay.classList.remove("show");
+      document.body.style.overflow = "auto"; // Enable scrolling
+    });
+
+    // Profile
+    function getRandomProfileColor() {
+      const colors = ['#1e88e5', '#e53935', '#43a047', '#fbc02d', '#8e24aa', '#00897b'];
+      return colors[Math.floor(Math.random() * colors.length)];
+    }
+    function renderProfile() {
+      const profileMain = document.getElementById('profileSection');
+      profileMain.innerHTML = '';
+      let username = localStorage.getItem('username');
+      let profilePic = localStorage.getItem('profilePic');
+      if (profilePic) {
+        // Show uploaded image
+        let img = document.createElement('img');
+        img.className = 'profile-img';
+        img.src = profilePic;
+        img.alt = 'Profile';
+        profileMain.appendChild(img);
+        let nameSpan = document.createElement('span');
+        nameSpan.className = 'profile-name';
+        nameSpan.textContent = username ? username : '';
+        profileMain.appendChild(nameSpan);
+      } else if (username && username.trim().length > 0) {
+        // Show colored letter
+        let firstLetter = username.trim()[0].toUpperCase();
+        let color = getRandomProfileColor();
+        let letterDiv = document.createElement('div');
+        letterDiv.className = 'profile-letter';
+        letterDiv.style.background = color;
+        letterDiv.textContent = firstLetter;
+        profileMain.appendChild(letterDiv);
+        let nameSpan = document.createElement('span');
+        nameSpan.className = 'profile-name';
+        nameSpan.textContent = username;
+        profileMain.appendChild(nameSpan);
+      } else {
+        // Default guest
+        let img = document.createElement('img');
+        img.className = 'profile-img';
+        img.src = './GoBus_homepage_files/profile.jpg';
+        img.alt = 'Profile';
+        profileMain.appendChild(img);
+        let nameSpan = document.createElement('span');
+        nameSpan.className = 'profile-name';
+        nameSpan.textContent = 'Guest';
+        profileMain.appendChild(nameSpan);
+      }
+    }
+    renderProfile();
+
+    // Category
+    function selectCategory(el) {
+      document.querySelectorAll('.cat').forEach(cat => cat.classList.remove('active'));
+      el.classList.add('active');
+    }
+    // Swap
+    function swapStands() {
+      const fromInput = document.getElementById('fromStand');
+      const toInput = document.getElementById('toStand');
+      [fromInput.value, toInput.value] = [toInput.value, fromInput.value];
+    }
+    // Search
+    function searchBus() {
+      const category = document.querySelector('.cat.active').innerText;
+      const from = document.getElementById('fromStand').value;
+      const to = document.getElementById('toStand').value;
+      const busNo = document.getElementById('busNumber').value;
+      if (!from || !to) {
+        alert("Please enter both From and To stands");
+        return;
+      }
+      let searchText = `${category}: ${from} → ${to}`;
+      if (busNo) searchText += ` (Bus ${busNo})`;
+      addSearchCard({ category, from, to, busNo, label: searchText });
+      document.getElementById('fromStand').value = "";
+      document.getElementById('toStand').value = "";
+      document.getElementById('busNumber').value = "";
+
+      // Save search info to localStorage if needed
+      localStorage.setItem('searchCategory', category);
+      localStorage.setItem('searchFrom', from);
+      localStorage.setItem('searchTo', to);
+      localStorage.setItem('searchBusNo', busNo);
+
+      // Redirect to Book Ticket page
+      window.location.href = "bookseat.html";
+    }
+
+    // Create and append a search card to historyList
+    function addSearchCard({ category, from, to, busNo, label }) {
+      const list = document.getElementById('historyList');
+      const card = document.createElement('div');
+      card.className = 'search-card';
+      card.tabIndex = 0;
+
+      // Only show route, no meta
+      const iconHtml = `<div class=\"search-top\">\n          <div class=\"search-icon\"><i class=\"fas fa-bus\"></i></div>\n          <div>\n            <div class=\"search-route\">${label}</div>\n          </div>\n        </div>`;
+
+      card.innerHTML = iconHtml + '<div class="search-remove" title="Remove"><i class="fas fa-times"></i></div>';
+
+      // Add card to DOM first
+      list.prepend(card);
+
+      // Remove handler - use direct function, not arrow function
+      const removeBtn = card.querySelector('.search-remove');
+      const handleRemove = function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        card.remove();
+        savePreviousSearches();
+      };
+      
+      // Try both click and pointer events
+      removeBtn.addEventListener('click', handleRemove);
+      removeBtn.addEventListener('pointerdown', handleRemove);
+      removeBtn.addEventListener('mousedown', handleRemove);
+
+      // Click the card to prefill fields
+      card.addEventListener('click', function(e) {
+        if (e.target.closest('.search-remove')) return; // Don't prefill if remove button clicked
+        document.getElementById('fromStand').value = from;
+        document.getElementById('toStand').value = to;
+      });
+
+      savePreviousSearches();
+    }
+
+    // Save previous searches to localStorage and toggle section visibility
+    function savePreviousSearches() {
+      const list = document.getElementById('historyList');
+      const previousSearchesSection = document.querySelector('.previous-searches');
+      const cards = list.querySelectorAll('.search-card');
+      const searches = [];
+      
+      cards.forEach(card => {
+        const routeEl = card.querySelector('.search-route');
+        if (routeEl) {
+          const label = routeEl.textContent;
+          searches.push({ label });
+        }
+      });
+      
+      localStorage.setItem('previousSearches', JSON.stringify(searches));
+      
+      // Hide section if no searches, show if there are searches
+      if (searches.length === 0) {
+        previousSearchesSection.style.display = 'none';
+      } else {
+        previousSearchesSection.style.display = 'block';
+      }
+    }
+
+    // Load previous searches from localStorage on page load
+    window.addEventListener('load', () => {
+      const previousSearchesSection = document.querySelector('.previous-searches');
+      const saved = localStorage.getItem('previousSearches');
+      
+      // Hide section initially if no saved searches
+      if (!saved) {
+        previousSearchesSection.style.display = 'none';
+      } else {
+        try {
+          const searches = JSON.parse(saved);
+          
+          // Clear the default card from HTML
+          document.getElementById('historyList').innerHTML = '';
+          
+          // Restore saved searches
+          searches.forEach(search => {
+            const card = document.createElement('div');
+            card.className = 'search-card';
+            card.tabIndex = 0;
+            const html = `<div class=\"search-top\">\n            <div class=\"search-icon\"><i class=\"fas fa-bus\"></i></div>\n            <div>\n              <div class=\"search-route\">${search.label}</div>\n            </div>\n          </div>\n          <div class="search-remove" title="Remove"><i class="fas fa-times"></i></div>`;
+            card.innerHTML = html;
+            document.getElementById('historyList').appendChild(card);
+
+            // Attach remove handler with proper event management
+            const removeBtn = card.querySelector('.search-remove');
+            const handleRemove = function(e) {
+              e.preventDefault();
+              e.stopPropagation();
+              e.stopImmediatePropagation();
+              card.remove();
+              savePreviousSearches();
+            };
+            removeBtn.addEventListener('click', handleRemove);
+            removeBtn.addEventListener('pointerdown', handleRemove);
+            removeBtn.addEventListener('mousedown', handleRemove);
+          });
+          
+          // Show section since we have searches
+          previousSearchesSection.style.display = 'block';
+        } catch (e) {
+          console.error('Error loading previous searches:', e);
+          previousSearchesSection.style.display = 'none';
+        }
+      }
+    });
+
+    // Clear all searches button handler
+    document.addEventListener('DOMContentLoaded', () => {
+      const clearBtn = document.getElementById('clearSearches');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          const list = document.getElementById('historyList');
+          const previousSearchesSection = document.querySelector('.previous-searches');
+          list.innerHTML = '';
+          localStorage.removeItem('previousSearches');
+          // Hide the section when cleared
+          previousSearchesSection.style.display = 'none';
+        });
+      }
+    });
+    
+    // FAQ Toggle Function (uses chevron icon rotation)
+    function toggleFAQ(element) {
+      const answer = element.nextElementSibling;
+      const toggle = element.querySelector('.faq-toggle');
+
+      // Close all other FAQs and reset toggles
+      document.querySelectorAll('.faq-answer').forEach(item => {
+        if (item !== answer) {
+          item.classList.remove('show');
+        }
+      });
+      document.querySelectorAll('.faq-toggle').forEach(item => {
+        if (item !== toggle) {
+          item.classList.remove('rotated');
+        }
+      });
+
+      // Toggle current FAQ
+      const isOpen = answer.classList.toggle('show');
+      if (isOpen) {
+        toggle.classList.add('rotated');
+        element.setAttribute('aria-expanded', 'true');
+      } else {
+        toggle.classList.remove('rotated');
+        element.setAttribute('aria-expanded', 'false');
+      }
+    }
+  </script>
+</body>
+</html>

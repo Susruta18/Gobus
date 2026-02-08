@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}GoBus{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='Group2.jpg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <style>
+    /* Minimal shared layout used by login and conductor pages */
+    *{box-sizing:border-box}
+    body{font-family:Segoe UI, sans-serif;margin:0;min-height:100vh;background:linear-gradient(360deg,#f1f3f5,#e4e4e4);display:flex;align-items:center;justify-content:center;padding:1rem}
+    .base-wrapper{width:100%;max-width:1100px}
+  </style>
+</head>
+<body>
+  <div class="base-wrapper">
+    {% block content %}{% endblock %}
+  </div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

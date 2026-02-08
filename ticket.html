@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Ticket</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .ticket {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 350px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .otp {
+            font-size: 28px;
+            font-weight: bold;
+            color: green;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="ticket">
+    <h2>🎫 Bus Ticket</h2>
+    <p><b>Route:</b> {{ ticket.route }}</p>
+    <p><b>Seat:</b> {{ ticket.seat }}</p>
+    <p><b>Date:</b> {{ ticket.date }}</p>
+    <p><b>Time:</b> {{ ticket.time }}</p>
+
+    <hr>
+    <p><b>Travel OTP:</b></p>
+    <div class="otp">{{ ticket.otp }}</div>
+</div>
+
+</body>
+</html>

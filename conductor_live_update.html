@@ -1,0 +1,75 @@
+{% extends 'base_login.html' %}
+
+{% block title %}Conductor Live Share{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  header{background:#1565c0;color:white;padding:12px;font-weight:700;border-radius:6px}
+  #map{height:60vh;border-radius:10px;margin:12px}
+  .controls{display:flex;gap:8px;align-items:center;padding:12px;flex-wrap:wrap}
+  input,select{padding:8px;border-radius:6px;border:1px solid #ddd}
+  button{background:#00a86b;color:white;border:none;padding:8px 12px;border-radius:6px;cursor:pointer}
+  .panel-wrap{background:#f4f7fb;padding:12px;border-radius:8px}
+</style>
+
+<header>🚍 Conductor — Share Live Location</header>
+<div class="panel-wrap">
+  <div class="controls">
+    <label>Bus ID: <input id="busId" value="COND-BUS-01" /></label>
+    <label>Update interval (s): <input id="interval" value="3" style="width:60px" /></label>
+    <button id="start">Start Sharing</button>
+    <button id="stop" disabled>Stop</button>
+    <span id="status" style="margin-left:8px;color:#333"></span>
+  </div>
+  <div id="map"></div>
+  <div style="padding:0 12px 12px">
+    <div id="info" style="font-size:14px;color:#222;margin-top:6px">
+      <strong>Last sent:</strong> <span id="lastSent">none</span>
+      &nbsp;•&nbsp;<span id="coords">lat: -, lng: -</span>
+      &nbsp;•&nbsp;<span id="acc">accuracy: -</span>
+    </div>
+    <div style="margin-top:6px;color:#666;font-size:13px">If location is incorrect, make sure your browser/device allows location access and the page is served via localhost/HTTPS.</div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+<script>
+let watchId = null;
+let intervalId = null;
+let socket = null;
+const statusEl = document.getElementById('status');
+const lastSentEl = document.getElementById('lastSent');
+const coordsEl = document.getElementById('coords');
+const accEl = document.getElementById('acc');
+
+const map = L.map('map').setView([22.5726,88.3639], 13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+const marker = L.marker([22.5726,88.3639]).addTo(map);
+
+function postLocation(bus_id, lat, lng, speed, accuracy){
+  const payload = {bus_id, lat, lng, speed, accuracy};
+  fetch('/api/bus_status', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).catch(e=>console.error('post error',e));
+  if (socket && socket.connected) socket.emit('location_update', payload);
+  lastSentEl.textContent = new Date().toLocaleTimeString();
+  coordsEl.textContent = `lat: ${lat.toFixed(5)}, lng: ${lng.toFixed(5)}`;
+  accEl.textContent = `accuracy: ${accuracy?accuracy+'m':'-'}`;
+}
+
+function onPosition(pos){ if (!pos||!pos.coords) return; const lat=pos.coords.latitude; const lng=pos.coords.longitude; const speed=pos.coords.speed||0; const accuracy=pos.coords.accuracy||null; const bus_id=document.getElementById('busId').value||'UNKNOWN'; marker.setLatLng([lat,lng]); map.panTo([lat,lng]); postLocation(bus_id,lat,lng,speed,accuracy); statusEl.textContent = `Sent ${new Date().toLocaleTimeString()}`; }
+
+function onError(err){ console.error('Geolocation error:',err); if (err && err.code===1){ alert('Location permission denied. Enable location for this site and try again.'); statusEl.textContent='Permission denied'; } else if (err && err.code===2){ statusEl.textContent='Position unavailable'; } else if (err && err.code===3){ statusEl.textContent='Location request timed out'; } else { statusEl.textContent='Unknown geolocation error'; } }
+
+async function requestAndSendOnce(){ return new Promise((resolve)=>{ navigator.geolocation.getCurrentPosition((pos)=>{ onPosition(pos); resolve(pos); }, (e)=>{ onError(e); resolve(null); }, {enableHighAccuracy:true, maximumAge:0, timeout:10000}); }); }
+
+document.getElementById('start').addEventListener('click', async ()=>{ const intervalSec = Math.max(1, parseInt(document.getElementById('interval').value||3)); if (!('geolocation' in navigator)) { alert('Geolocation not supported'); return; } if (!socket){ socket = io(); } statusEl.textContent='Requesting current position...'; await requestAndSendOnce(); if (!watchId){ watchId = navigator.geolocation.watchPosition(onPosition,onError,{enableHighAccuracy:true,maximumAge:0,timeout:10000}); } if (!intervalId){ intervalId = setInterval(async ()=>{ await requestAndSendOnce(); }, intervalSec*1000); } document.getElementById('start').disabled=true; document.getElementById('stop').disabled=false; statusEl.textContent='Sharing...'; });
+
+document.getElementById('stop').addEventListener('click', ()=>{ if (watchId){ navigator.geolocation.clearWatch(watchId); watchId=null; } if (intervalId){ clearInterval(intervalId); intervalId=null; } document.getElementById('start').disabled=false; document.getElementById('stop').disabled=true; statusEl.textContent='Stopped'; });
+
+if (navigator.permissions){ try{ navigator.permissions.query({name:'geolocation'}).then(p=>{ if (p.state!=='granted') console.log('geolocation state:', p.state); p.onchange = ()=> console.log('permission changed', p.state); }); }catch(e){} }
+</script>
+{% endblock %}

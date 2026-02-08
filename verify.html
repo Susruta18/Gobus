@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Verify Passenger</title>
+</head>
+<body style="
+    margin:0;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#232526,#414345);
+    font-family:Segoe UI, sans-serif;
+    color:white;
+">
+
+<div style="
+    width:380px;
+    padding:30px;
+    border-radius:15px;
+    background:rgba(255,255,255,0.15);
+    backdrop-filter:blur(10px);
+    box-shadow:0 8px 30px rgba(0,0,0,0.5);
+">
+
+    <h2 style="text-align:center;margin-bottom:20px;">
+        Passenger Verification
+    </h2>
+
+    <form method="POST">
+        <input type="text" name="otp" placeholder="Enter Passenger OTP" required
+        style="
+            width:100%;
+            padding:12px;
+            margin-bottom:20px;
+            border-radius:8px;
+            border:none;
+            outline:none;
+            font-size:16px;
+            text-align:center;
+            background:white;
+            color:black;
+        ">
+
+        <button type="submit"
+        style="
+            width:100%;
+            padding:12px;
+            border-radius:8px;
+            border:none;
+            background:#4caf50;
+            font-size:16px;
+            font-weight:bold;
+            cursor:pointer;
+        ">
+            Verify OTP
+        </button>
+    </form>
+
+    <!-- FLASH MESSAGES (CORRECTLY CLOSED) -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                {% if category == 'success' %}
+                <div style="
+                    margin-top:15px;
+                    padding:10px;
+                    border-radius:6px;
+                    background:rgba(0,255,0,0.25);
+                    text-align:center;
+                ">
+                {% else %}
+                <div style="
+                    margin-top:15px;
+                    padding:10px;
+                    border-radius:6px;
+                    background:rgba(255,0,0,0.25);
+                    text-align:center;
+                ">
+                {% endif %}
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <a href="{{ url_for('conductor_dashboard') }}"
+       style="
+            display:block;
+            margin-top:15px;
+            text-align:center;
+            color:#00c6ff;
+            text-decoration:none;
+       ">
+        ⬅ Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>
